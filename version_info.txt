@@ -1,0 +1,16 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(1, 0, 0, 0), prodvers=(1, 0, 0, 0), mask=0x3f, flags=0x0,
+                    OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
+  kids=[
+    StringFileInfo([StringTable('041204B0', [
+      StringStruct('CompanyName', '블루로켓'),
+      StringStruct('FileDescription', '캡쳐 프로그램 - 블루로켓(전종근) 개발'),
+      StringStruct('FileVersion', '1.0.0'),
+      StringStruct('InternalName', 'Capture'),
+      StringStruct('LegalCopyright', '© 블루로켓(전종근)'),
+      StringStruct('OriginalFilename', 'Capture.exe'),
+      StringStruct('ProductName', '캡쳐 프로그램'),
+      StringStruct('ProductVersion', '1.0.0')])]),
+    VarFileInfo([VarStruct('Translation', [1042, 1200])])
+  ]
+)

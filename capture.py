@@ -35,6 +35,7 @@ except Exception:
 SUBFOLDER = "캡쳐"            # 사진 폴더 안의 하위 폴더 이름 ("" 로 두면 사진 폴더에 바로 저장)
 LOW_JPG_QUALITY = 70          # 저용량 모드 JPG 품질 (1~95, 낮을수록 용량 작음)
 DEFAULT_HOTKEY = {"mods": 0x0002 | 0x0004, "key": "A"}  # Ctrl + Shift + A
+BRAND = "블루로켓(전종근) 개발"
 # ───────────────────────
 
 FROZEN = getattr(sys, "frozen", False)  # .exe 로 실행 중인지
@@ -304,6 +305,8 @@ class App:
         put = self.q.put
         M = pystray.MenuItem
         menu = pystray.Menu(
+            M(f"캡쳐 프로그램 · {BRAND}", lambda: None, enabled=False),
+            pystray.Menu.SEPARATOR,
             M(lambda item: f"캡쳐하기  ({self.hk_text()})", lambda: put(("capture_tray", None)), default=True),
             pystray.Menu.SEPARATOR,
             M(MODES["high"], lambda: put(("mode", "high")), checked=lambda i: self.mode == "high", radio=True),
@@ -315,13 +318,13 @@ class App:
             pystray.Menu.SEPARATOR,
             M("종료", lambda: put(("quit", None))),
         )
-        self.icon = pystray.Icon("capture", make_icon(), "캡쳐 프로그램", menu)
+        self.icon = pystray.Icon("capture", make_icon(), f"캡쳐 프로그램 - {BRAND}", menu)
         threading.Thread(target=self.icon.run, daemon=True).start()
 
     def update_tray(self):
         if self.icon:
             try:
-                self.icon.title = f"캡쳐 프로그램 ({self.hk_text()} · {'고화질' if self.mode == 'high' else '저용량'})"
+                self.icon.title = f"캡쳐 프로그램 ({self.hk_text()} · {'고화질' if self.mode == 'high' else '저용량'})\n{BRAND}"
                 self.icon.update_menu()
             except Exception:
                 pass
@@ -371,7 +374,7 @@ class App:
         if self.dialog:
             self.dialog.destroy()
             self.dialog = None
-        self.toast(f"캡쳐 프로그램 실행 중\n{hotkey_label(t.hk)} 로 캡쳐  ·  트레이 아이콘 우클릭 = 메뉴/종료")
+        self.toast(f"캡쳐 프로그램 실행 중  ·  {BRAND}\n{hotkey_label(t.hk)} 로 캡쳐  ·  트레이 아이콘 우클릭 = 메뉴/종료")
 
     def on_hotkey_fail(self, t):
         if not self.trying_hk or self.trying_hk[0] is not t:
@@ -414,6 +417,8 @@ class App:
             row=3, column=1, columnspan=2, sticky="w", pady=(10, 0))
         tk.Label(f, text="예) Ctrl+Shift+S, Ctrl+Alt+A, Shift+PrintScreen 등",
                  fg="#6b7280", font=("맑은 고딕", 9)).grid(row=4, column=0, columnspan=5, sticky="w", pady=(8, 0))
+        tk.Label(f, text=BRAND, fg="#2563eb", font=("맑은 고딕", 9, "bold")).grid(
+            row=6, column=0, columnspan=5, sticky="w", pady=(14, 0))
 
         def apply():
             mods = sum(flag for flag, v in vars_.items() if v.get())
@@ -633,7 +638,7 @@ if __name__ == "__main__":
         r = tk.Tk()
         r.withdraw()
         messagebox.showinfo("캡쳐 프로그램",
-                            "캡쳐 프로그램이 이미 실행 중입니다.\n\n"
+                            f"캡쳐 프로그램이 이미 실행 중입니다.  ({BRAND})\n\n"
                             "화면 오른쪽 아래 트레이 아이콘(파란 네모)을 우클릭하면\n"
                             "단축키 변경이나 종료를 할 수 있습니다.\n"
                             "(아이콘이 안 보이면 작업표시줄의 ^ 를 눌러 보세요)")
