@@ -37,9 +37,49 @@ LOW_JPG_QUALITY = 70          # 저용량 모드 JPG 품질 (1~95, 낮을수록 
 DEFAULT_HOTKEY = {"mods": 0x0002 | 0x0004, "key": "A"}  # Ctrl + Shift + A
 # ───────────────────────
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FROZEN = getattr(sys, "frozen", False)  # .exe 로 실행 중인지
+if FROZEN:  # .exe : 설정은 %APPDATA%\캡쳐프로그램 에 보관 (exe 위치와 상관없이 유지)
+    BASE_DIR = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "캡쳐프로그램")
+    os.makedirs(BASE_DIR, exist_ok=True)
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PID_FILE = os.path.join(BASE_DIR, "capture.pid")
 SETTINGS_FILE = os.path.join(BASE_DIR, "settings.json")
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+RUN_NAME = "CaptureProgram"
+
+
+def autostart_command():
+    if FROZEN:
+        return f'"{sys.executable}"'
+    pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+    return f'"{pyw}" "{os.path.abspath(__file__)}"'
+
+
+def autostart_enabled():
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
+            winreg.QueryValueEx(k, RUN_NAME)
+            return True
+    except Exception:
+        return False
+
+
+def set_autostart(on):
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+            if on:
+                winreg.SetValueEx(k, RUN_NAME, 0, winreg.REG_SZ, autostart_command())
+            else:
+                try:
+                    winreg.DeleteValue(k, RUN_NAME)
+                except FileNotFoundError:
+                    pass
+        return True
+    except Exception:
+        return False
 MODES = {"high": "고화질 (PNG 원본)", "low": "저용량 (JPG)"}
 
 MOD_ALT, MOD_CTRL, MOD_SHIFT, MOD_WIN = 0x1, 0x2, 0x4, 0x8
@@ -271,6 +311,7 @@ class App:
             pystray.Menu.SEPARATOR,
             M("단축키 변경...", lambda: put(("hotkey_dialog", None))),
             M("저장 폴더 열기", lambda: put(("open_folder", None))),
+            M("윈도우 시작 시 자동 실행", lambda: put(("autostart", None)), checked=lambda i: autostart_enabled()),
             pystray.Menu.SEPARATOR,
             M("종료", lambda: put(("quit", None))),
         )
@@ -302,6 +343,11 @@ class App:
                     self.set_mode(data)
                 elif kind == "hotkey_dialog":
                     self.open_hotkey_dialog()
+                elif kind == "autostart":
+                    on = not autostart_enabled()
+                    ok = set_autostart(on)
+                    self.update_tray()
+                    self.toast(("자동 실행을 켰습니다" if on else "자동 실행을 껐습니다") if ok else "자동 실행 설정 실패")
                 elif kind == "open_folder":
                     os.startfile(save_dir())
                 elif kind == "quit":

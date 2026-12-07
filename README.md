@@ -19,7 +19,15 @@
 
 단축키가 다른 프로그램과 겹치면 꺼지지 않고 단축키 설정 창이 뜹니다. 고른 단축키는 기억됩니다.
 
-## 처음 설치
+## 설치 없이 바로 쓰기 (.exe)
+파이썬이 없는 PC에서도 아래 파일 하나만 받아서 더블클릭하면 됩니다.
+
+👉 **https://github.com/water-color-korea/screenshot/releases/latest/download/Capture.exe**
+
+- 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**을 누르세요.
+- 코드를 고쳐서 올리면 GitHub가 새 .exe를 자동으로 만들어 줍니다. 몇 분 걸립니다.
+
+## 처음 설치 (파이썬으로 실행할 때)
 ```
 git clone https://github.com/water-color-korea/screenshot.git
 ```
